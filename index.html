@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tangudu's Wedding — Srinivas &amp; Likhita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Hidden Audio Element for Uploaded Wedding Song (0:20 - 0:35 loop) -->
+  <audio id="wedding-audio" src="wedding-song.mp3" preload="auto"></audio>
+
+  <!-- Floating Petal Shower Canvas -->
+  <canvas id="petal-canvas" class="petal-canvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Floating Music Control -->
+  <button
+    id="music-toggle"
+    class="music-btn"
+    type="button"
+    aria-label="Play or pause wedding song"
+    aria-pressed="false"
+  >
+    <span class="music-icon" aria-hidden="true">
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+      <span class="bar"></span>
+    </span>
+    <!-- <span class="music-label">Music Off</span> -->
+  </button>
+
+  <!-- Opening Screen: Interactive Temple Sanctum Doors -->
+  <div id="opening-screen" class="opening-screen" role="dialog" aria-modal="true" aria-labelledby="opening-title">
+    <div class="temple-door left-door" aria-hidden="true"></div>
+    <div class="temple-door right-door" aria-hidden="true"></div>
+
+    <div class="opening-content">
+      <!-- Interactive Hanging Temple Bells -->
+      <div class="opening-bells">
+        <button class="bell-btn" type="button" aria-label="Ring left temple bell">
+          <svg class="bell-svg sway-left" viewBox="0 0 60 90" width="46" height="68">
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#F6DC8C" />
+                <stop offset="50%" stop-color="#D4A03E" />
+                <stop offset="100%" stop-color="#9E6E1E" />
+              </linearGradient>
+            </defs>
+            <line x1="30" y1="0" x2="30" y2="24" stroke="#E4B95B" stroke-width="2.5" />
+            <circle cx="30" cy="24" r="4" fill="#E4B95B" />
+            <path d="M16 58 C16 36, 22 26, 30 26 C38 26, 44 36, 44 58 L50 66 L10 66 Z" fill="url(#goldGrad)" stroke="#7A4E12" stroke-width="1.2" />
+            <circle cx="30" cy="70" r="4.5" fill="#C8963E" />
+          </svg>
+        </button>
+        <button class="bell-btn" type="button" aria-label="Ring right temple bell">
+          <svg class="bell-svg sway-right" viewBox="0 0 60 90" width="46" height="68">
+            <line x1="30" y1="0" x2="30" y2="24" stroke="#E4B95B" stroke-width="2.5" />
+            <circle cx="30" cy="24" r="4" fill="#E4B95B" />
+            <path d="M16 58 C16 36, 22 26, 30 26 C38 26, 44 36, 44 58 L50 66 L10 66 Z" fill="url(#goldGrad)" stroke="#7A4E12" stroke-width="1.2" />
+            <circle cx="30" cy="70" r="4.5" fill="#C8963E" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="opening-blessing">Srirasthu! &nbsp;•&nbsp; Subhamasthu!</p>
+      <p class="opening-kicker">Tangudu's Wedding</p>
+
+      <!-- Sacred Lotus Emblem -->
+      <div class="opening-lotus" aria-hidden="true">
+        <svg viewBox="0 0 120 70" width="92" height="54">
+          <path d="M60 10 C68 25, 70 42, 60 54 C50 42, 52 25, 60 10 Z" fill="url(#goldGrad)" />
+          <path d="M60 54 C46 44, 38 28, 42 16 C52 22, 58 38, 60 54 Z" fill="#E4B95B" opacity="0.9" />
+          <path d="M60 54 C74 44, 82 28, 78 16 C68 22, 62 38, 60 54 Z" fill="#E4B95B" opacity="0.9" />
+          <path d="M60 54 C38 48, 22 36, 20 24 C34 26, 48 38, 60 54 Z" fill="#C8963E" opacity="0.85" />
+          <path d="M60 54 C82 48, 98 36, 100 24 C86 26, 72 38, 60 54 Z" fill="#C8963E" opacity="0.85" />
+          <path d="M26 58 Q60 66 94 58" stroke="#E4B95B" stroke-width="2" fill="none" />
+        </svg>
+      </div>
+
+      <h1 id="opening-title" class="opening-names">
+        <span>Srinivas</span>
+        <span class="amp">&amp;</span>
+        <span>Likhita</span>
+      </h1>
+
+      <p class="opening-date">Thursday, 10 December 2026 • 8:35 PM</p>
+      <p class="opening-venue">Khandava Village</p>
+
+      <!-- Interactive Diyas -->
+      <div class="diya-row" aria-label="Tap diyas to brighten flame">
+        <button class="diya interactive-diya lit" type="button" aria-label="Toggle sacred diya">
+          <span class="flame"></span>
+          <span class="bowl"></span>
+        </button>
+        <button class="diya interactive-diya lit" type="button" aria-label="Toggle sacred diya">
+          <span class="flame"></span>
+          <span class="bowl"></span>
+        </button>
+      </div>
+
+      <button id="open-invite-btn" class="open-btn" type="button">
+        <span>Open Invitation</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Temple Invitation Card -->
+  <main id="invitation-main" class="invitation-shell">
+    <!-- Carved Temple Pillars (Left & Right) -->
+    <aside class="temple-pillar left-pillar" aria-hidden="true"></aside>
+    <aside class="temple-pillar right-pillar" aria-hidden="true"></aside>
+
+    <div class="invitation-card">
+      <!-- Top Torana (Mango Leaf & Marigold Garland) -->
+      <div class="torana-banner" aria-hidden="true">
+        <svg viewBox="0 0 600 80" preserveAspectRatio="none" class="torana-svg">
+          <path d="M0,10 Q150,55 300,14 Q450,55 600,10" fill="none" stroke="#C8963E" stroke-width="3" />
+          <g fill="#E58B1F">
+            <circle cx="40" cy="21" r="6" /><circle cx="80" cy="29" r="6" /><circle cx="120" cy="34" r="6" />
+            <circle cx="160" cy="33" r="6" /><circle cx="200" cy="29" r="6" /><circle cx="240" cy="23" r="6" />
+            <circle cx="360" cy="23" r="6" /><circle cx="400" cy="29" r="6" /><circle cx="440" cy="33" r="6" />
+            <circle cx="480" cy="34" r="6" /><circle cx="520" cy="29" r="6" /><circle cx="560" cy="21" r="6" />
+          </g>
+          <g fill="#D4A03E">
+            <path d="M150,34 L150,48 M142,58 C142,49 158,49 158,58 L161,62 L139,62 Z" stroke="#8C2323" stroke-width="1" />
+            <path d="M450,34 L450,48 M442,58 C442,49 458,49 458,58 L461,62 L439,62 Z" stroke="#8C2323" stroke-width="1" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Interactive Mandapam Action Bar -->
+      <div class="mandapam-actions">
+        <button id="ring-bell-action" class="action-pill" type="button">
+          🔔 Ring Temple Bell
+        </button>
+        <button id="shower-petals-btn" class="action-pill" type="button">
+          🌸 Shower Petals
+        </button>
+      </div>
+
+      <!-- Header: Kalash & English-Only Tangudu's Wedding Heading -->
+      <header class="card-header">
+        <div class="sacred-kalash" aria-hidden="true">
+          <svg viewBox="0 0 100 90" width="74" height="66">
+            <path d="M50 10 C42 18, 30 20, 26 28 C36 28, 44 26, 50 22 C56 26, 64 28, 74 28 C70 20, 58 18, 50 10 Z" fill="#2E6F40" />
+            <circle cx="50" cy="24" r="10" fill="#8D5524" />
+            <path d="M36 34 L64 34 L60 40 C72 48, 70 68, 58 76 L42 76 C30 68, 28 48, 40 40 Z" fill="url(#goldGrad)" stroke="#7A4E12" stroke-width="1.4" />
+            <path d="M35 76 L65 76 L62 82 L38 82 Z" fill="#9E6E1E" />
+            <line x1="50" y1="47" x2="50" y2="63" stroke="#8C2323" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="50" cy="54" r="2.2" fill="#E58B1F" />
+          </svg>
+        </div>
+
+        <p class="auspicious-words">Srirasthu! &nbsp;•&nbsp; Subhamasthu!</p>
+        <h2 class="main-heading">Tangudu's Wedding</h2>
+
+        <blockquote class="shloka">
+          “Sriramasthya Patni Janakashya Putri Seetangana Sundara Komalangi<br />
+          Bhugarvhajata Bhuvanaika Mata Badhubarabhyam Baradabhavanthu”
+        </blockquote>
+      </header>
+
+      <!-- Lotus Divider -->
+      <div class="lotus-divider" aria-hidden="true">
+        <span class="line"></span>
+        <svg viewBox="0 0 60 36" width="46" height="28">
+          <path d="M30 4 C34 12, 35 22, 30 28 C25 22, 26 12, 30 4 Z" fill="#C8963E" />
+          <path d="M30 28 C22 23, 18 14, 20 8 C26 12, 29 20, 30 28 Z" fill="#8C2323" opacity="0.85" />
+          <path d="M30 28 C38 23, 42 14, 40 8 C34 12, 31 20, 30 28 Z" fill="#8C2323" opacity="0.85" />
+          <path d="M30 28 C16 25, 8 18, 8 12 C16 14, 24 20, 30 28 Z" fill="#C8963E" opacity="0.7" />
+          <path d="M30 28 C44 25, 52 18, 52 12 C44 14, 36 20, 30 28 Z" fill="#C8963E" opacity="0.7" />
+        </svg>
+        <span class="line"></span>
+      </div>
+
+      <!-- Couple Section -->
+      <section class="couple-section" aria-label="Couple Details">
+        <p class="invite-intro">
+          We request the honor of your gracious presence with family &amp; friends on the auspicious occasion of the marriage of our beloved son
+        </p>
+
+        <div class="couple-grid">
+          <article class="person-card interactive-card">
+            <span class="role-tag">Groom</span>
+            <h3 class="person-name">Chy. Srinivas <span class="degree">(M.B.A.)</span></h3>
+            <p class="parents-text">
+              Eldest son of<br />
+              <strong>Smt. &amp; Sri Tangudu Mohan Rao, Chayadevi</strong>
+            </p>
+          </article>
+
+          <div class="with-badge" aria-hidden="true">
+            <span>With</span>
+          </div>
+
+          <article class="person-card interactive-card">
+            <span class="role-tag">Bride</span>
+            <h3 class="person-name">Chy. La. Sow. Likhita <span class="degree">(M.B.A.)</span></h3>
+            <p class="parents-text">
+              Only daughter of<br />
+              <strong>Smt. &amp; Sri Patna Srinivas Rao, Sarita</strong><br />
+              of Rayagada
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Live Countdown Section -->
+      <section class="countdown-section" aria-label="Countdown to Sumuhurtham">
+        <h3 class="section-title">Countdown to the Auspicious Sumuhurtham</h3>
+        <div id="countdown-grid" class="countdown-grid" role="timer" aria-live="polite">
+          <div class="time-box">
+            <span id="cd-days" class="time-value">00</span>
+            <span class="time-label">Days</span>
+          </div>
+          <div class="time-box">
+            <span id="cd-hours" class="time-value">00</span>
+            <span class="time-label">Hours</span>
+          </div>
+          <div class="time-box">
+            <span id="cd-minutes" class="time-value">00</span>
+            <span class="time-label">Minutes</span>
+          </div>
+          <div class="time-box">
+            <span id="cd-seconds" class="time-value">00</span>
+            <span class="time-label">Seconds</span>
+          </div>
+        </div>
+        <p id="countdown-status" class="countdown-status">Thursday, 10 December 2026 • 8:35 PM IST</p>
+      </section>
+
+      <!-- Interactive Ceremony & Venue Tabs -->
+      <section class="events-section" aria-label="Interactive Ceremony Details">
+        <h3 class="section-title">Ceremony &amp; Celebrations</h3>
+
+        <div class="event-tabs" role="tablist" aria-label="Wedding Events">
+          <button class="event-tab active" role="tab" aria-selected="true" data-event="sumuhurtham" type="button">
+            🔥 Sumuhurtham
+          </button>
+          <button class="event-tab" role="tab" aria-selected="false" data-event="lunch" type="button">
+            🍃 Wedding Lunch
+          </button>
+          <button class="event-tab" role="tab" aria-selected="false" data-event="venue" type="button">
+            🛕 Venue
+          </button>
+        </div>
+
+        <div class="event-stage">
+          <article class="event-panel active" id="panel-sumuhurtham" role="tabpanel">
+            <div class="panel-icon" aria-hidden="true">🔥</div>
+            <h4>Auspicious Sumuhurtham</h4>
+            <p class="event-date">Thursday, 10 December 2026</p>
+            <p class="event-time">Night at <strong>8:35 PM</strong></p>
+            <p class="panel-note">Join us in the sacred mandapam as Srinivas &amp; Likhita tie the eternal knot.</p>
+          </article>
+
+          <article class="event-panel" id="panel-lunch" role="tabpanel" hidden>
+            <div class="panel-icon" aria-hidden="true">🍃</div>
+            <h4>Traditional Wedding Lunch</h4>
+            <p class="event-date">Thursday, 10 December 2026</p>
+            <p class="event-time">From <strong>12:00 Noon</strong> onwards</p>
+            <p class="panel-note">Served with warmth and love at our residence, Village: Khandava.</p>
+          </article>
+
+          <article class="event-panel" id="panel-venue" role="tabpanel" hidden>
+            <div class="panel-icon" aria-hidden="true">🛕</div>
+            <h4>Marriage Venue</h4>
+            <p class="event-date">At Our Residence</p>
+            <p class="event-time"><strong>Khandava Village, Kasinagar, Gajapati (761206)</strong></p>
+            <p class="panel-note">We look forward to welcoming you and your family with open hearts.</p>
+            <div class="map-frame-wrap">
+              <iframe
+                title="Google Map of Khandava Village"
+                class="venue-map"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=18.969,83.825&z=14&output=embed"
+              ></iframe>
+            </div>
+            <div class="venue-actions">
+              <a
+                class="map-link-btn"
+                href="https://www.google.com/maps/search/?api=1&query=18.969,83.825"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                📍 Open in Google Maps
+              </a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Interactive Scratch Card -->
+      <section class="scratch-section" aria-label="Interactive Blessing Scratch Card">
+        <h3 class="section-title">A Sacred Surprise for You</h3>
+        <p class="scratch-hint">Scratch the golden temple tablet below to reveal a personal blessing</p>
+
+        <div class="scratch-wrapper" id="scratch-wrapper">
+          <div class="scratch-reveal-content">
+            <p class="surprise-tag">✨ Personal Blessing ✨</p>
+            <p class="surprise-message">
+              “May Lord Ganesha &amp; Sri Rama shower eternal love, joy, and harmony upon <strong>Srinivas &amp; Likhita</strong>. Your presence is our greatest blessing — we can’t wait to celebrate with you at Khandava!”
+            </p>
+          </div>
+          <canvas id="scratch-canvas" aria-label="Scratch to reveal surprise message"></canvas>
+        </div>
+      </section>
+
+    
+      <!-- Interactive Diyas & Hosts Footer -->
+      <footer class="card-footer">
+        <div class="diya-row footer-diyas" aria-label="Tap diyas to light or dim">
+          <button class="diya interactive-diya lit" type="button" aria-label="Toggle diya 1"><span class="flame"></span><span class="bowl"></span></button>
+          <button class="diya interactive-diya lit" type="button" aria-label="Toggle diya 2"><span class="flame"></span><span class="bowl"></span></button>
+          <button class="diya interactive-diya lit" type="button" aria-label="Toggle diya 3"><span class="flame"></span><span class="bowl"></span></button>
+        </div>
+
+        <div class="hosts-grid">
+          <div>
+            <p class="host-label">Your’s</p>
+            <p class="host-names">Smt. &amp; Sri Tangudu Mohan Rao, Chayadevi</p>
+          </div>
+          <div>
+            <p class="host-label">With Best Compliments From</p>
+            <p class="host-names">Tangudu Brothers, Near &amp; Dear</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
