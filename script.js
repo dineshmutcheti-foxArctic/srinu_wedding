@@ -193,18 +193,27 @@
 
     window.setTimeout(() => {
       openingScreen.classList.add("is-hidden");
+      if (!hasScratched && !isRevealed) {
+        setupScratchCanvas();
+      }
     }, 900);
   });
 
-  document.getElementById("ring-bell-action").addEventListener("click", () => {
-    playBellChime();
-    showToast("Auspicious temple bell rung!");
-  });
+  const ringBellAction = document.getElementById("ring-bell-action");
+  if (ringBellAction) {
+    ringBellAction.addEventListener("click", () => {
+      playBellChime();
+      showToast("Auspicious temple bell rung!");
+    });
+  }
 
-  document.getElementById("shower-petals-btn").addEventListener("click", () => {
-    spawnPetals(45);
-    showToast("Showering blessings upon Srinivas & Likhita!");
-  });
+  const showerPetalsBtn = document.getElementById("shower-petals-btn");
+  if (showerPetalsBtn) {
+    showerPetalsBtn.addEventListener("click", () => {
+      spawnPetals(45);
+      showToast("Showering blessings upon Srinivas & Likhita!");
+    });
+  }
 
   // -------------------------------------------------------
   // 4. Live Countdown to Sumuhurtham (10 Dec 2026, 8:35 PM IST)
@@ -270,16 +279,18 @@
   });
 
   const copyVenueBtn = document.getElementById("copy-venue-btn");
-  copyVenueBtn.addEventListener("click", () => {
-    const address = "Tangudu Residence, Khandava Village (10 Dec 2026)";
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(address).then(() => {
-        showToast("Venue address copied!");
-      });
-    } else {
-      showToast("Venue: Khandava Village");
-    }
-  });
+  if (copyVenueBtn) {
+    copyVenueBtn.addEventListener("click", () => {
+      const address = "Tangudu Residence, Khandava Village (10 Dec 2026)";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(address).then(() => {
+          showToast("Venue address copied!");
+        });
+      } else {
+        showToast("Venue: Khandava Village");
+      }
+    });
+  }
 
   // -------------------------------------------------------
   // 6. Interactive Scratch-to-Reveal Card
@@ -291,38 +302,48 @@
 
   let isDrawing = false;
   let isRevealed = false;
+  let hasScratched = false;
   let lastPoint = null;
+  let lastWrapperWidth = 0;
 
   function setupScratchCanvas() {
+    if (!wrapper || !canvas || !ctx) return;
     const rect = wrapper.getBoundingClientRect();
+    const width = Math.max(Math.round(rect.width), 280);
+    const height = Math.max(Math.round(rect.height), 170);
+    lastWrapperWidth = width;
+
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(rect.width * dpr);
-    canvas.height = Math.floor(rect.height * dpr);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     ctx.globalCompositeOperation = "source-over";
-    const grad = ctx.createLinearGradient(0, 0, rect.width, rect.height);
+    const grad = ctx.createLinearGradient(0, 0, width, height);
     grad.addColorStop(0, "#d4a03e");
     grad.addColorStop(0.5, "#f3d57a");
     grad.addColorStop(1, "#b47d24");
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, rect.width, rect.height);
+    ctx.fillRect(0, 0, width, height);
 
     ctx.strokeStyle = "rgba(94, 20, 20, 0.45)";
     ctx.lineWidth = 2;
-    ctx.strokeRect(10, 10, rect.width - 20, rect.height - 20);
+    ctx.strokeRect(10, 10, width - 20, height - 20);
 
     ctx.fillStyle = "#4b1212";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "600 17px 'Cinzel', serif";
-    ctx.fillText("✨ Scratch Here ✨", rect.width / 2, rect.height / 2 - 12);
+    ctx.fillText("✨ Scratch Here ✨", width / 2, height / 2 - 12);
     ctx.font = "italic 15px 'Cormorant Garamond', serif";
-    ctx.fillText("Reveal a personal wedding blessing", rect.width / 2, rect.height / 2 + 14);
+    ctx.fillText("Reveal a personal wedding blessing", width / 2, height / 2 + 14);
 
     canvas.classList.remove("revealed");
-    resetBtn.hidden = true;
+    if (resetBtn) {
+      resetBtn.hidden = true;
+    }
     isRevealed = false;
+    hasScratched = false;
   }
 
   function getPointerPos(e) {
@@ -362,7 +383,9 @@
     if (sampled > 0 && transparentCount / sampled >= 0.42) {
       isRevealed = true;
       canvas.classList.add("revealed");
-      resetBtn.hidden = false;
+      if (resetBtn) {
+        resetBtn.hidden = false;
+      }
       spawnPetals(28);
       playBellChime();
     }
@@ -370,14 +393,19 @@
 
   canvas.addEventListener("pointerdown", (e) => {
     if (isRevealed) return;
+    e.preventDefault();
     isDrawing = true;
-    canvas.setPointerCapture(e.pointerId);
+    hasScratched = true;
+    if (canvas.setPointerCapture) {
+      canvas.setPointerCapture(e.pointerId);
+    }
     lastPoint = getPointerPos(e);
     scratchLine(lastPoint, lastPoint);
   });
 
   canvas.addEventListener("pointermove", (e) => {
     if (!isDrawing || isRevealed) return;
+    e.preventDefault();
     const current = getPointerPos(e);
     scratchLine(lastPoint || current, current);
     lastPoint = current;
@@ -393,12 +421,23 @@
   canvas.addEventListener("pointerup", endScratch);
   canvas.addEventListener("pointercancel", endScratch);
 
-  resetBtn.addEventListener("click", () => {
-    setupScratchCanvas();
-  });
+  if (resetBtn) {
+    resetBtn.addEventListener("click", () => {
+      setupScratchCanvas();
+    });
+  }
 
   window.addEventListener("resize", () => {
-    if (!isRevealed) {
+    if (!isRevealed && wrapper) {
+      const currentWidth = Math.round(wrapper.getBoundingClientRect().width);
+      if (currentWidth > 0 && currentWidth !== lastWrapperWidth) {
+        setupScratchCanvas();
+      }
+    }
+  });
+
+  window.addEventListener("load", () => {
+    if (!hasScratched && !isRevealed) {
       setupScratchCanvas();
     }
   });
@@ -428,6 +467,7 @@
   }
 
   function renderBlessings() {
+    if (!blessingsList) return;
     const items = loadBlessings();
     blessingsList.innerHTML = "";
     items.slice(0, 8).forEach((item) => {
@@ -441,32 +481,34 @@
     });
   }
 
-  document.querySelectorAll(".quick-chip").forEach((chip) => {
-    chip.addEventListener("click", () => {
-      guestWishInput.value = chip.dataset.wish || "";
-      guestNameInput.focus();
+  if (blessingForm && guestNameInput && guestWishInput && blessingsList) {
+    document.querySelectorAll(".quick-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        guestWishInput.value = chip.dataset.wish || "";
+        guestNameInput.focus();
+      });
     });
-  });
 
-  blessingForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = guestNameInput.value.trim();
-    const wish = guestWishInput.value.trim();
-    if (!name || !wish) return;
+    blessingForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = guestNameInput.value.trim();
+      const wish = guestWishInput.value.trim();
+      if (!name || !wish) return;
 
-    const current = loadBlessings();
-    current.unshift({ name, wish });
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(current.slice(0, 12)));
-    } catch {
-      // Ignore storage quota errors
-    }
+      const current = loadBlessings();
+      current.unshift({ name, wish });
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(current.slice(0, 12)));
+      } catch {
+        // Ignore storage quota errors
+      }
+
+      renderBlessings();
+      blessingForm.reset();
+      spawnPetals(22);
+      showToast("Thank you for your warm blessing!");
+    });
 
     renderBlessings();
-    blessingForm.reset();
-    spawnPetals(22);
-    showToast("Thank you for your warm blessing!");
-  });
-
-  renderBlessings();
+  }
 })();
